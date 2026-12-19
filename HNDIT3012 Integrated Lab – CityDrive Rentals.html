@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HNDIT3012 Integrated Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,700;112,800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a printed lab handout, calm and exact
+   IDEA: a railway timetable for a 2-hour practical: each task is a "stop" with its time slot
+   PICTURE: the time-plan strip at the top, showing 9 stops across 120 minutes
+   COLOUR and TYPE: white always (lecturer's preference), black ink, signal red accent; Archivo + Source Code Pro
+   LAYOUT: strict left edge, thick top rule, numbered stops hanging in a left column */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5b5b5b;--line:#e2e2e2;--soft:#f5f5f4;--red:#d4002a;--redt:#fdeaee;--grn:#0a7a3a;--grnt:#e4f4ea;--blu:#1e5bd0;--blut:#e8effc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+h1,h2,h3{font-variation-settings:"wdth" 112;line-height:1.08;margin:0;text-wrap:balance}
+code,pre{font-family:"Source Code Pro",ui-monospace,Consolas,monospace;font-size:14.5px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer;min-height:40px;border-radius:6px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:0 14px;font-weight:600}
+button:hover{background:var(--soft)}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.noprint{display:none!important}details{display:block}details>*{display:block}body{font-size:12pt}.task{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:12px solid var(--ink);padding:28px 0 8px}
+.kick{font-weight:600;color:var(--red)}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800;margin:6px 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink)}
+.scen{margin:22px 0 0;padding:18px 20px;border-left:6px solid var(--red);background:var(--soft);border-radius:0 8px 8px 0;max-width:80ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 0}
+#clock{font:700 28px/1 "Source Code Pro",monospace;min-width:5.5ch}
+.prog{font-size:15px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+  <div class="kick">HNDIT3012 Object Oriented Programming · Integrated Practical</div>
+  <h1>Lab Sheet: CityDrive Vehicle Rentals</h1>
+  <div class="meta"><span><b>Duration</b> 2 hours</span><span><b>Covers</b> Weeks 1–10</span><span><b>Language</b> Java (JDK 8 or later)</span><span><b>File</b> RentalApp.java</span><span><b>Marks</b> 100</span></div>
+  <p class="scen">CityDrive rents cars, bikes and trucks in Ampara. You will design and build its rental system step by step. Each task adds to the same program, so by the end one file uses UML design, Java basics, control flow, classes, constructors, encapsulation, inheritance, polymorphism, abstraction and exception handling.</p>
+  <div class="tools noprint"><button id="tStart">Start 2:00:00 timer</button><span id="clock" aria-live="polite">2:00:00</span><button id="tReset">Reset</button><span class="prog"><b id="done">0</b> of 9 tasks ticked</span><button onclick="window.print()" title="Opens the print dialog if your viewer allows it">Print</button></div>
+</div></header>
+
+<style>
+.plan{margin:30px 0 6px}
+.bar{display:flex;height:58px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.bar a{display:flex;flex-direction:column;justify-content:center;padding:0 8px;text-decoration:none;color:var(--ink);border-right:1.5px solid var(--ink);font-size:13px;line-height:1.2;overflow:hidden}
+.bar a:last-child{border-right:0}
+.bar a b{font-size:15px}
+.bar a.on{background:var(--grnt)}
+.ticks{display:flex;justify-content:space-between;font:13px "Source Code Pro",monospace;color:var(--mute);margin-top:4px}
+@media(max-width:700px){.bar{height:auto;flex-wrap:wrap}.bar a{flex:1 0 30%!important;padding:8px;border-bottom:1.5px solid var(--ink)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft)}
+td.r,th.r{text-align:right;white-space:nowrap}
+</style>
+<main class="wrap">
+<section class="plan" aria-label="Time plan">
+  <h2 style="font-size:26px;margin-bottom:12px">Time plan</h2>
+  <div class="bar" id="bar"></div>
+  <div class="ticks"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span></div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0}
+.rules div{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px}
+.rules h3{font-size:18px;margin-bottom:6px}
+.rules ul{margin:0;padding-left:20px}
+</style>
+<section class="rules">
+  <div><h3>Before you start</h3><ul><li>Create one file <code>RentalApp.java</code>. Put every class in it; only <code>RentalApp</code> is <code>public</code>.</li><li>Compile and run after every task: <code>javac RentalApp.java</code> then <code>java RentalApp</code>.</li></ul></div>
+  <div><h3>Rules</h3><ul><li>Use the exact class, method and field names given. The expected output depends on them.</li><li>Keep earlier tasks working. Do not delete test code from <code>main</code>.</li></ul></div>
+  <div><h3>Submission</h3><ul><li>Your UML diagram (paper or photo) and <code>RentalApp.java</code>.</li><li>A screenshot of your final output matching the box at the end.</li></ul></div>
+</section>
+
+<style>
+.task{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 24px;border-top:3px solid var(--ink);padding:26px 0 30px}
+.num{font:800 56px/0.9 Archivo,sans-serif;font-variation-settings:"wdth" 112;color:var(--red)}
+.slot{font:600 13px "Source Code Pro",monospace;color:var(--mute);margin-top:8px}
+.task h2{font-size:clamp(23px,3vw,30px);font-weight:800;margin-bottom:8px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bd{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--blut);color:var(--blu);white-space:nowrap}
+.bd.m{background:var(--soft);color:var(--ink)}
+.task p,.task li{max-width:76ch}
+.req{margin:10px 0;padding-left:22px}
+.req li{margin:5px 0}
+.cb{position:relative;margin:14px 0 4px}
+.cb pre{background:#f6f6f4;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0;overflow-x:auto;line-height:1.55}
+.cb .lbl{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.cb pre.out{background:#fff;border-left:5px solid var(--grn)}
+.cb button{position:absolute;top:24px;right:8px;min-height:32px;font-size:13px;padding:0 10px}
+details{margin:12px 0;border:1.5px dashed var(--line);border-radius:8px;padding:8px 14px}
+summary{cursor:pointer;font-weight:600}
+.self{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600}
+.self input{width:22px;height:22px;accent-color:var(--grn)}
+@media(max-width:640px){.task{grid-template-columns:minmax(0,1fr)}.num{font-size:40px}.slot{margin-bottom:8px}}
+</style>
+<div id="tasks"></div>
+
+<style>
+.final{border-top:3px solid var(--ink);padding:26px 0}
+.final h2,.rub h2,.ext h2{font-size:28px;font-weight:800;margin-bottom:10px}
+.rub,.ext{border-top:3px solid var(--ink);padding:26px 0}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+</style>
+<section class="final" id="final">
+  <h2>Final expected output</h2>
+  <p>When all tasks are done, <code>java RentalApp</code> prints exactly this (checked by compiling and running a model solution).</p>
+  <div class="cb"><div class="lbl">Output</div><pre class="out" id="fullOut"></pre></div>
+</section>
+
+<section class="rub">
+  <h2>Marking scheme</h2>
+  <table class="stack"><thead><tr><th>Task</th><th>Assessed</th><th class="r">Marks</th></tr></thead><tbody id="rubric"></tbody>
+  <tfoot><tr><th colspan="2">Total</th><th class="r">100</th></tr></tfoot></table>
+</section>
+
+<section class="ext">
+  <h2>Extension tasks (finished early?)</h2>
+  <ol class="req">
+    <li>Add a <code>Van</code> class with a <code>seats</code> field and its own <code>rentalCost</code> rule. Add one to the fleet without changing any loop.</li>
+    <li>Write a method <code>static Vehicle cheapest(Vehicle[] fleet, int days)</code> that returns the vehicle with the lowest cost for that many days.</li>
+    <li>Read the number of days from the keyboard with <code>Scanner</code>, and keep asking until the user types a whole number.</li>
+    <li>Make <code>RentalException</code> unchecked by extending <code>RuntimeException</code>. Which <code>throws</code> clauses can you now remove, and why?</li>
+  </ol>
+</section>
+<footer>HNDIT3012 · SLIATE ATI Sammanthurai · Integrated practical covering Weeks 1–10. Progress ticks are saved only in this browser.</footer>
+</main>
+
+<script>
+{
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const T=[
+{n:0,min:10,title:'Design first: UML class diagram',wk:['Week 1 · UML'],marks:10,mk:'Classes, fields, methods, visibility, relationships',
+body:`<p>Before coding, draw a UML class diagram on paper for the system described below. Use three compartments per class and visibility symbols (<code>+</code> public, <code>-</code> private, <code>#</code> protected).</p>
+<ul class="req"><li><b>Vehicle</b> (abstract): private <code>regNo</code>, <code>model</code>, <code>dailyRate</code>, <code>rented</code>; a static <code>count</code>; methods <code>type()</code>, <code>rentalCost(days)</code>, <code>rentalCost(days, discountPercent)</code>, <code>rent()</code>, <code>giveBack()</code>.</li>
+<li><b>Car</b>, <b>Bike</b> and <b>Truck</b> inherit from Vehicle. Car has <code>seats</code>; Truck has <code>loadTons</code>.</li>
+<li><b>Insurable</b> is an interface with <code>insuranceFee()</code>. Car and Truck implement it.</li>
+<li><b>RentalException</b> extends Exception.</li></ul>`,
+hint:`Inheritance = solid line with a hollow triangle pointing to the parent. Implementing an interface = dashed line with a hollow triangle. Write the abstract class name and abstract methods in <i>italics</i>, or add «abstract». Static members are underlined.`},
+{n:1,min:10,title:'Warm-up: utilities with selection and loops',wk:['Week 2 · variables, operators','Week 3 · control flow'],marks:10,mk:'if-else ladder, switch, loop with continue',
+body:`<p>Create a class <code>RentalUtils</code> with two <code>static</code> methods:</p>
+<ul class="req"><li><code>String category(int days)</code>: return <code>"Invalid"</code> for 0 or less, <code>"Short"</code> for 1–2, <code>"Medium"</code> for 3–6, <code>"Long"</code> for 7 or more. Use an <b>if-else ladder</b>.</li>
+<li><code>String dayName(int d)</code>: return <code>"Mon"</code> … <code>"Sun"</code> for 1–7, else <code>"???"</code>. Use a <b>switch</b>.</li></ul>
+<p>In <code>main</code>, test <code>category</code> on <code>{1, 5, 10, 0}</code> with a for-each loop. Then add up days 1 to 7 with a <code>for</code> loop that uses <code>continue</code> to skip 6 and 7 (the weekend).</p>`,
+test:`System.out.println("=== Task 1: utilities ===");
+int[] trips = {1, 5, 10, 0};
+for (int d : trips)
+    System.out.println(d + " day(s) -> " + RentalUtils.category(d));
+int sum = 0;
+for (int i = 1; i <= 7; i++) {
+    if (i == 6 || i == 7) continue;
+    sum += i;
+}
+System.out.println("Weekday total: " + sum + ", day 3 = " + RentalUtils.dayName(3));`,
+out:`=== Task 1: utilities ===
+1 day(s) -> Short
+5 day(s) -> Medium
+10 day(s) -> Long
+0 day(s) -> Invalid
+Weekday total: 15, day 3 = Wed`,
+hint:`Each <code>case</code> can simply <code>return</code>, so no <code>break</code> is needed. Check: 1+2+3+4+5 = 15.`},
+{n:2,min:15,title:'The Vehicle class: objects, constructors and static',wk:['Week 4 · classes and objects','Week 5 · constructors, static'],marks:12,mk:'Fields, parameterized constructor with this, static counter, toString',
+body:`<p>Write a class <code>Vehicle</code> (not abstract yet) with:</p>
+<ul class="req"><li>Fields <code>regNo</code> (String), <code>model</code> (String), <code>dailyRate</code> (double), <code>rented</code> (boolean).</li>
+<li>A <code>static int count</code> that counts how many vehicles were created.</li>
+<li>A constructor <code>Vehicle(String regNo, String model, double dailyRate)</code> that uses <code>this.</code> and increases <code>count</code>.</li>
+<li><code>String type()</code> returning <code>"Vehicle"</code>, and <code>double rentalCost(int days)</code> returning <code>dailyRate * days</code>.</li>
+<li>A <code>toString()</code> that returns <code>String.format("%-5s %-9s %-8s Rs.%.2f/day", type(), regNo, model, dailyRate)</code>.</li></ul>
+<p>Create two Vehicle objects in <code>main</code>, print them, and print <code>count</code>. (Task 6 will replace these with real subclasses.)</p>`,
+hint:`<code>this.regNo = regNo;</code> assigns the parameter to the field. Without <code>this.</code> the field stays <code>null</code>. Access a static field through the class: <code>Vehicle.count</code>.`},
+{n:3,min:10,title:'Encapsulation: hide the data',wk:['Week 5 · access modifiers','Week 6 · encapsulation'],marks:10,mk:'private fields, getters, validating setter, static getter',
+body:`<ul class="req"><li>Make all four fields and <code>count</code> <code>private</code>.</li>
+<li>Add getters <code>getRegNo()</code>, <code>getModel()</code>, <code>getDailyRate()</code>, <code>isRented()</code> and a <code>static int getCount()</code>.</li>
+<li>Add <code>setDailyRate(double dailyRate)</code>. For now, if the rate is 0 or less print <code>Invalid rate</code> and keep the old value. Make the constructor call this setter instead of assigning the field directly.</li></ul>
+<p>Check that <code>v.dailyRate = -5;</code> in <code>main</code> now gives a compile error, then remove that line.</p>`,
+hint:`A boolean getter is named <code>isRented()</code>, not <code>getRented()</code>. Calling the setter from the constructor means the validation runs for new objects too.`},
+{n:4,min:15,title:'Inheritance: Car, Bike and Truck',wk:['Week 7 · inheritance, super'],marks:12,mk:'extends, super(...) first, extra fields, overriding type()',
+body:`<p>Create three subclasses of <code>Vehicle</code>. Each constructor must call <code>super(regNo, model, dailyRate)</code> as its first line.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Extra field</th><th>Constructor parameters</th><th>type() returns</th></tr></thead><tbody>
+<tr><td>Car</td><td>int seats</td><td>regNo, model, dailyRate, seats</td><td>"Car"</td></tr>
+<tr><td>Bike</td><td>none</td><td>regNo, model, dailyRate</td><td>"Bike"</td></tr>
+<tr><td>Truck</td><td>double loadTons</td><td>regNo, model, dailyRate, loadTons</td><td>"Truck"</td></tr></tbody></table>
+<p>Make <code>Vehicle</code>'s constructor <code>protected</code>. Replace the two test vehicles from Task 2 with the fleet array below and print it.</p>`,
+test:`System.out.println("=== Task 2-6: fleet ===");
+Vehicle[] fleet = {
+    new Car("CAB-1234", "Axio", 6000, 4),
+    new Bike("BCD-5678", "Pulsar", 1500),
+    new Truck("LK-9012", "Canter", 12000, 3.5)
+};
+for (Vehicle v : fleet) System.out.println(v);
+System.out.println("Vehicles created: " + Vehicle.getCount());`,
+out:`=== Task 2-6: fleet ===
+Car   CAB-1234  Axio     Rs.6000.00/day
+Bike  BCD-5678  Pulsar   Rs.1500.00/day
+Truck LK-9012   Canter   Rs.12000.00/day
+Vehicles created: 3`,
+hint:`<code>toString()</code> lives only in Vehicle, yet each line shows the right type. That is because <code>type()</code> is overridden: you are already using polymorphism.`},
+{n:5,min:15,title:'Polymorphism: overriding and overloading',wk:['Week 8 · polymorphism'],marks:12,mk:'Overridden rentalCost with super, overloaded rentalCost, parent-type array',
+body:`<p><b>Override</b> <code>rentalCost(int days)</code> in each subclass, calling <code>super.rentalCost(days)</code> for the basic amount:</p>
+<ul class="req"><li><b>Bike:</b> 10% off when days is 7 or more.</li>
+<li><b>Car:</b> basic amount + <code>insuranceFee() * days</code> (you write <code>insuranceFee()</code> in Task 6; until then use <code>getDailyRate() * 0.05</code>).</li>
+<li><b>Truck:</b> basic amount + a flat loading fee of 2000 + <code>insuranceFee() * days</code> (until Task 6, <code>getDailyRate() * 0.05 * 2</code>).</li></ul>
+<p><b>Overload</b> it in <code>Vehicle</code>: <code>double rentalCost(int days, double discountPercent)</code> returns <code>rentalCost(days) * (100 - discountPercent) / 100</code>.</p>`,
+test:`double total = 0;
+for (Vehicle v : fleet) {
+    double c = v.rentalCost(3);
+    total += c;
+    System.out.printf("%s for 3 days: Rs.%.2f%n", v.getRegNo(), c);
+    if (v instanceof Insurable)   // add this if after Task 6
+        System.out.printf("  insurance/day: Rs.%.2f%n", ((Insurable) v).insuranceFee());
+}
+System.out.printf("Total for 3 days: Rs.%.2f%n", total);
+System.out.printf("Bike for 7 days: Rs.%.2f%n", fleet[1].rentalCost(7));
+System.out.printf("Car 3 days with 10%% off: Rs.%.2f%n", fleet[0].rentalCost(3, 10));`,
+out:`CAB-1234 for 3 days: Rs.18900.00
+  insurance/day: Rs.300.00
+BCD-5678 for 3 days: Rs.4500.00
+LK-9012 for 3 days: Rs.41600.00
+  insurance/day: Rs.1200.00
+Total for 3 days: Rs.65000.00
+Bike for 7 days: Rs.9450.00
+Car 3 days with 10% off: Rs.17010.00`,
+hint:`Car: 6000 × 3 + 300 × 3 = 18900. Truck: 36000 + 2000 + 1200 × 3 = 41600. The overloaded method calls the <i>overridden</i> one, so a Car's discount includes its insurance. Leave out the <code>instanceof</code> lines until Task 6.`},
+{n:6,min:15,title:'Abstraction: abstract class and interface',wk:['Week 9 · abstraction, interfaces'],marks:12,mk:'abstract class and method, interface constant, implements, instanceof',
+body:`<ul class="req"><li>Make <code>Vehicle</code> <code>abstract</code> and change <code>type()</code> to <code>public abstract String type();</code></li>
+<li>Create <code>interface Insurable</code> with a constant <code>double INSURANCE_RATE = 0.05;</code> and a method <code>double insuranceFee();</code></li>
+<li><code>Car implements Insurable</code>: fee = <code>getDailyRate() * INSURANCE_RATE</code>. <code>Truck implements Insurable</code>: fee = <code>getDailyRate() * INSURANCE_RATE * 2</code>. Bike does not implement it.</li>
+<li>Use <code>insuranceFee()</code> in the Car and Truck <code>rentalCost</code> methods, and add the <code>instanceof</code> lines from Task 5's test.</li></ul>
+<p>Try <code>new Vehicle("A", "B", 100)</code> in <code>main</code>. Write down the compiler message, then remove the line.</p>`,
+hint:`Interface methods are public, so the implementing method must be declared <code>public double insuranceFee()</code>. The class header is <code>class Car extends Vehicle implements Insurable</code>: <code>extends</code> comes first.`},
+{n:7,min:20,title:'Exception handling: make it robust',wk:['Week 10 · exceptions'],marks:14,mk:'custom checked exception, throw/throws, try-catch-finally, built-in exceptions',
+body:`<ul class="req"><li>Create <code>class RentalException extends Exception</code> with a constructor that passes its message to <code>super(message)</code>.</li>
+<li>In Vehicle add <code>void rent() throws RentalException</code>: if already rented, <code>throw new RentalException(regNo + " is already rented")</code>, else set <code>rented = true</code>. Add <code>void giveBack()</code> that sets it back to false.</li>
+<li>Change <code>setDailyRate</code> to <code>throw new IllegalArgumentException("Daily rate must be positive")</code> instead of printing. Make sure <code>count++</code> runs <b>after</b> the setter in the constructor.</li></ul>
+<p>Add this test code to <code>main</code>:</p>`,
+test:`System.out.println("=== Task 7: exceptions ===");
+try {
+    fleet[1].rent();
+    System.out.println(fleet[1].getRegNo() + " rented");
+    fleet[1].rent();
+    System.out.println("This line is skipped");
+} catch (RentalException e) {
+    System.out.println("Rental error: " + e.getMessage());
+} finally {
+    fleet[1].giveBack();
+    System.out.println("Bike returned: rented = " + fleet[1].isRented());
+}
+
+String[] inputs = {"4", "two"};
+for (String in : inputs) {
+    try {
+        int days = Integer.parseInt(in);
+        System.out.println("Parsed " + days + " -> " + RentalUtils.category(days));
+    } catch (NumberFormatException e) {
+        System.out.println("Bad input: " + in);
+    }
+}
+
+try {
+    Vehicle bad = new Bike("XX-0000", "Test", -100);
+    System.out.println("created " + bad);
+} catch (IllegalArgumentException e) {
+    System.out.println("Error: " + e.getMessage());
+}
+System.out.println("Vehicles created: " + Vehicle.getCount());`,
+out:`=== Task 7: exceptions ===
+BCD-5678 rented
+Rental error: BCD-5678 is already rented
+Bike returned: rented = false
+Parsed 4 -> Medium
+Bad input: two
+Error: Daily rate must be positive
+Vehicles created: 3`,
+hint:`<code>RentalException</code> is checked, so <code>rent()</code> must declare <code>throws RentalException</code> and every caller must catch it. The bad bike is never counted because the setter throws before <code>count++</code>. Why is that the right behaviour?`},
+{n:8,min:10,title:'Put it together and reflect',wk:['All weeks'],marks:8,mk:'Program compiles, output matches, answers to the questions',
+body:`<p>Run the whole program and compare it with the <a href="#final">final expected output</a>, line by line. Then answer these in comments at the top of your file:</p>
+<ol class="req"><li>Name the line where your program shows <b>runtime polymorphism</b>, and explain which version of <code>rentalCost</code> runs.</li>
+<li>Why can <code>RentalApp</code> call <code>fleet[1].rent()</code> but not change <code>fleet[1].rented</code> directly?</li>
+<li>Give one reason <code>Insurable</code> is an interface rather than another class.</li>
+<li>Would the program compile if <code>RentalException</code> extended <code>RuntimeException</code> and you removed every <code>throws</code>? Explain.</li></ol>`,
+hint:`Q1: the loop <code>v.rentalCost(3)</code>, where <code>v</code> is a Vehicle reference but the object is a Car, Bike or Truck. Q4: yes, because unchecked exceptions need no <code>throws</code> or catch.`}];
+const done=new Set(JSON.parse((()=>{try{return localStorage.getItem('lab10')||'[]'}catch(e){return '[]'}})()));
+const save=()=>{try{localStorage.setItem('lab10',JSON.stringify([...done]))}catch(e){}};
+const code=(lbl,txt,cls)=>`<div class="cb"><div class="lbl">${lbl}</div><button class="noprint cp" type="button">Copy</button><pre${cls?` class="${cls}"`:''}>${esc(txt)}</pre></div>`;
+let t0=0;
+document.getElementById('tasks').innerHTML=T.map(t=>{const s=t0;t0+=t.min;const f=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+return `<section class="task" id="task-${t.n}"><div><div class="num">${t.n}</div><div class="slot">${f(s)}–${f(t0)}<br>${t.min} min</div></div><div>
+<h2>${t.title}</h2><div class="badges">${t.wk.map(w=>`<span class="bd">${w}</span>`).join('')}<span class="bd m">${t.marks} marks</span></div>
+${t.body}${t.test?code('Add to main',t.test):''}${t.out?code('Expected output',t.out,'out'):''}
+${t.hint?`<details><summary>Hint</summary><p>${t.hint}</p></details>`:''}
+<label class="self noprint"><input type="checkbox" data-t="${t.n}" ${done.has(t.n)?'checked':''}> Task ${t.n} done and output matches</label></div></section>`}).join('');
+document.getElementById('bar').innerHTML=T.map(t=>`<a href="#task-${t.n}" style="flex:${t.min}" data-b="${t.n}" class="${done.has(t.n)?'on':''}"><b>${t.n}</b><span>${t.min}m</span></a>`).join('');
+document.getElementById('rubric').innerHTML=T.map(t=>`<tr><td>${t.n}. ${t.title}</td><td>${t.mk}</td><td class="r">${t.marks}</td></tr>`).join('');
+document.getElementById('fullOut').textContent=T.filter(t=>t.out).map(t=>t.out).join('\n').replace('=== Task 1: utilities ===','=== Task 1: utilities ===');
+const upd=()=>{document.getElementById('done').textContent=done.size;document.querySelectorAll('[data-b]').forEach(a=>a.classList.toggle('on',done.has(+a.dataset.b)))};
+document.addEventListener('change',e=>{const c=e.target.closest('[data-t]');if(!c)return;c.checked?done.add(+c.dataset.t):done.delete(+c.dataset.t);save();upd()});
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const txt=b.parentElement.querySelector('pre').textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select and copy'}).finally(()=>setTimeout(()=>b.textContent='Copy',1500))});
+upd();
+let left=7200,iv=null;const clock=document.getElementById('clock');
+const show=()=>{const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;clock.textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;clock.style.color=left<=600?'var(--red)':''};
+document.getElementById('tStart').onclick=e=>{if(iv){clearInterval(iv);iv=null;e.target.textContent='Resume timer';return}
+  e.target.textContent='Pause timer';const end=Date.now()+left*1000;iv=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left){clearInterval(iv);iv=null}},500)};
+document.getElementById('tReset').onclick=()=>{clearInterval(iv);iv=null;left=7200;show();document.getElementById('tStart').textContent='Start 2:00:00 timer'};
+}
+</script>
+</body>
+</html>
